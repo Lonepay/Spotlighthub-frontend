@@ -40,7 +40,7 @@ import {
   Info,
   ChevronDown,
   Clapperboard,
-  MapPin, ShoppingBag } from 'lucide-react';
+  MapPin, ShoppingBag, BookOpen } from 'lucide-react';
 import { NairaSign } from '@/components/icons/NairaSign';
 import { useEffect, useState } from 'react';
 
@@ -62,6 +62,7 @@ const MORE_LINKS = [
   { href: '/vendors', label: 'Vendors', icon: Store },
   { href: '/pricing', label: 'Pricing', icon: NairaSign },
   { href: '/about', label: 'About Us', icon: Info },
+  { href: '/docs', label: 'Docs', icon: BookOpen },
   { href: '/contact', label: 'Contact', icon: Mail },
 ];
 

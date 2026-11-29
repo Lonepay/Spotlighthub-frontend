@@ -66,6 +66,7 @@ export function Footer() {
               <li><Link href="/find-tickets" className="hover:text-primary transition-colors">Find My Ticket</Link></li>
               <li><Link href="/support" className="hover:text-primary transition-colors">Support Tickets</Link></li>
               <li><Link href="/faq" className="hover:text-primary transition-colors">FAQ</Link></li>
+              <li><Link href="/docs" className="hover:text-primary transition-colors">Documentation</Link></li>
               <li><Link href="/terms" className="hover:text-primary transition-colors">Terms of Service</Link></li>
               <li><Link href="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
             </ul>
