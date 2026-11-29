@@ -9,6 +9,7 @@ export interface GatewayStatus {
   usd_exchange_rate?: number | null;
   platform_fee_percentage?: number;
   platform_flat_fee?: number;
+  donation_fee_percentage?: number; // taken from each donation
   // Stripe (USD cards) has its own fee: percentage of the order + flat USD
   stripe_fee_percentage?: number;
   stripe_fee_flat_usd?: number;
