@@ -104,6 +104,8 @@ export interface WalletLookup {
   balance: number;
   debt: number;
   total_earned: number;
+  donations_balance?: number;
+  donations_debt?: number;
 }
 
 export interface WalletAdjustmentRow {
@@ -114,6 +116,7 @@ export interface WalletAdjustmentRow {
   created_at: string;
   user: { id: number; name: string; email: string; role: string } | null;
   creator: { id: number; name: string } | null;
+  earning?: { id: number; wallet: 'main' | 'donations' } | null;
 }
 
 export interface ReversalPreview {
@@ -308,7 +311,7 @@ export const admin = {
     return data as Paginated<WalletAdjustmentRow>;
   },
 
-  async adjustWallet(payload: { user_id: number; direction: 'credit' | 'debit'; amount: number; purpose: string; reference?: string }) {
+  async adjustWallet(payload: { user_id: number; direction: 'credit' | 'debit'; amount: number; purpose: string; reference?: string; wallet?: 'main' | 'donations' }) {
     const { data } = await api.post('/admin/wallet-adjustments', payload);
     return data as { adjustment: WalletAdjustmentRow; wallet: WalletLookup };
   },
