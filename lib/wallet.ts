@@ -1,6 +1,8 @@
 import api from './api';
 
-export interface WalletSummary {
+export type WalletKind = 'main' | 'donations';
+
+export interface WalletFigures {
   balance: number;
   total_earned: number;
   total_withdrawn: number;
@@ -9,8 +11,18 @@ export interface WalletSummary {
   debt: number;
 }
 
+/** Top-level figures are the main wallet; donations have their own. */
+export interface WalletSummary extends WalletFigures {
+  donations?: WalletFigures & {
+    total_donated: number; // what donors gave
+    total_fees: number; // Spotlight's cut
+    fee_percentage: number;
+  };
+}
+
 export interface Withdrawal {
   id: number;
+  wallet?: WalletKind;
   amount: number;
   fee_amount: number;
   payable_amount: number;
@@ -43,13 +55,13 @@ export const wallet = {
     return data;
   },
 
-  async earnings(page = 1) {
-    const { data } = await api.get('/organizer/wallet/earnings', { params: { page } });
+  async earnings(page = 1, walletKind?: WalletKind) {
+    const { data } = await api.get('/organizer/wallet/earnings', { params: { page, wallet: walletKind } });
     return data;
   },
 
-  async withdrawals(page = 1) {
-    const { data } = await api.get('/organizer/wallet/withdrawals', { params: { page } });
+  async withdrawals(page = 1, walletKind?: WalletKind) {
+    const { data } = await api.get('/organizer/wallet/withdrawals', { params: { page, wallet: walletKind } });
     return data;
   },
 
@@ -63,7 +75,7 @@ export const wallet = {
     return data as { account_name: string; account_number: string };
   },
 
-  async requestWithdrawal(payload: { amount: number; bank_name: string; bank_code: string; account_number: string; account_name: string }) {
+  async requestWithdrawal(payload: { amount: number; wallet?: WalletKind; bank_name: string; bank_code: string; account_number: string; account_name: string }) {
     const { data } = await api.post('/organizer/wallet/withdrawals', payload);
     return data as Withdrawal;
   },
@@ -102,6 +114,7 @@ export const wallet = {
   async adminOrganizerOverview(userId: number) {
     const { data } = await api.get(`/admin/organizers/${userId}/overview`);
     return data as WalletSummary & {
+      donations_balance?: number;
       organizer: { id: number; name: string; email: string; phone: string | null; kyc_status: string | null; is_verified: boolean };
       events_count: number;
       recent_withdrawals: Withdrawal[];
