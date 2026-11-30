@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { DonutBreakdown } from '@/components/charts/DonutBreakdown';
-import { Ticket, Calendar, ArrowRight, Receipt, PieChart, Trash2, Eye, X } from 'lucide-react';
+import { Ticket, Calendar, ArrowRight, Receipt, PieChart, Trash2, Eye, X, Mic, BadgePercent, HeartHandshake, Contact } from 'lucide-react';
 import { NairaSign } from '@/components/icons/NairaSign';
 import { loginHref } from '@/lib/redirect';
 
@@ -130,12 +130,19 @@ function OrganizerDashboardPageInner() {
           </div>
         )}
         {/* Stats */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className={`grid sm:grid-cols-2 gap-4 ${dashboard.stats.donation_balance != null ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
           <StatCard
             icon={NairaSign}
             label="Current Balance"
             value={`₦${dashboard.stats.current_balance.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`}
           />
+          {dashboard.stats.donation_balance != null && (
+            <StatCard
+              icon={HeartHandshake}
+              label="Donations Balance"
+              value={`₦${dashboard.stats.donation_balance.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`}
+            />
+          )}
           <StatCard
             icon={NairaSign}
             label="Total Earnings"
@@ -143,6 +150,24 @@ function OrganizerDashboardPageInner() {
           />
           <StatCard icon={Ticket} label="Tickets Sold" value={String(dashboard.stats.total_tickets_sold)} />
           <StatCard icon={Calendar} label="Total Events" value={String(dashboard.stats.total_events)} />
+        </div>
+
+        {/* Per-event tools, one tap from the overview. */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { href: '/organizer/lineup', label: 'Lineup & Guests', hint: 'Artists and speakers', icon: Mic },
+            { href: '/organizer/promoters', label: 'Promoters', hint: 'Links that earn a %', icon: BadgePercent },
+            { href: '/organizer/donations', label: 'Donations', hint: 'Support from fans', icon: HeartHandshake },
+            { href: '/organizer/attendees', label: 'Attendees', hint: 'Names, emails, export', icon: Contact },
+          ].map(({ href, label, hint, icon: Icon }) => (
+            <Link key={href} href={href} className="flex items-center gap-3 p-4 rounded-xl border border-border hover:bg-muted/40 transition-colors">
+              <Icon className="w-5 h-5 shrink-0 text-primary" />
+              <span className="min-w-0">
+                <span className="block font-medium text-sm">{label}</span>
+                <span className="block text-xs text-muted-foreground truncate">{hint}</span>
+              </span>
+            </Link>
+          ))}
         </div>
 
         {/* Revenue Breakdown */}
