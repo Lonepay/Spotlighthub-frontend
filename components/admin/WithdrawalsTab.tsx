@@ -148,6 +148,7 @@ export function WithdrawalsTab() {
                     <p className="font-semibold">{w.user?.name}</p>
                     {statusBadge(w.status)}
                     {w.auto_processed && <Badge variant="outline" className="text-primary border-primary/40"><Zap className="w-3 h-3" /> Auto</Badge>}
+                    {w.wallet === 'donations' && <Badge variant="secondary">From donations</Badge>}
                   </div>
                   <p className="text-sm text-muted-foreground">{w.user?.email}</p>
                   <p className="text-lg font-bold mt-1">₦{Number(w.amount).toLocaleString('en-NG')}</p>
