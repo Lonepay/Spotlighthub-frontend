@@ -56,6 +56,8 @@ import {
   HeartHandshake,
   CreditCard,
   Scale,
+  Mic,
+  BadgePercent,
 } from 'lucide-react';
 import { NairaSign } from '@/components/icons/NairaSign';
 import { TopProgressBar } from '@/components/TopProgressBar';
@@ -89,6 +91,8 @@ const NAV_BY_ROLE: Record<string, NavSection[]> = {
       item('Overview', '/organizer', LayoutDashboard),
       item('Create', '/create', PlusCircle),
       item('Attendees', '/organizer/attendees', Contact),
+      item('Lineup & Guests', '/organizer/lineup', Mic),
+      item('Promoters', '/organizer/promoters', BadgePercent),
       item('Donations', '/organizer/donations', HeartHandshake),
       item('Scan Tickets', '/organizer/scan', QrCode),
     ] },
@@ -172,6 +176,8 @@ function buildAdminNav(role: string): NavSection[] {
     { title: 'Organizer tools', items: [
       item('Organizer', '/organizer', Briefcase),
       item('Attendees', '/organizer/attendees', Contact),
+      item('Lineup & Guests', '/organizer/lineup', Mic),
+      item('Promoters', '/organizer/promoters', BadgePercent),
       item('Donations', '/organizer/donations', HeartHandshake),
       item('My Movies', '/organizer/movies', Clapperboard),
       item('My Venues', '/organizer/venues', Building2),

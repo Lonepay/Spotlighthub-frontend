@@ -299,6 +299,14 @@ export function SettingsTab() {
                 />
                 <Percent className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               </div>
+              <div className="flex gap-2 mt-2">
+                {[5, 10].map((pct) => (
+                  <Button key={pct} type="button" size="sm" variant={Number(form.donation_fee_percentage) === pct ? 'default' : 'outline'}
+                    onClick={() => setForm({ ...form, donation_fee_percentage: pct })}>
+                    {pct}%
+                  </Button>
+                ))}
+              </div>
               <p className="text-xs text-muted-foreground mt-1">
                 Your cut of each donation, deducted from what the organizer receives; donors pay exactly what they enter. No flat fee on donations.
                 Leave empty to use the ticket fee percentage. Changes apply to new donations only.

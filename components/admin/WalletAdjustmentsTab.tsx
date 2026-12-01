@@ -24,6 +24,7 @@ export function WalletAdjustmentsTab() {
   const [account, setAccount] = useState<WalletLookup | null>(null);
   const [looking, setLooking] = useState(false);
   const [direction, setDirection] = useState<'credit' | 'debit'>('credit');
+  const [walletKind, setWalletKind] = useState<'main' | 'donations'>('main');
   const [amount, setAmount] = useState('');
   const [purpose, setPurpose] = useState('');
   const [reference, setReference] = useState('');
@@ -57,21 +58,28 @@ export function WalletAdjustmentsTab() {
   };
 
   const value = Number(amount) || 0;
-  const after = account ? (account.debt > 0 ? -account.debt : account.balance) + (direction === 'credit' ? value : -value) : 0;
+  // The chosen wallet's current position (negative when it owes).
+  const position = !account ? 0 : walletKind === 'donations'
+    ? ((account.donations_debt ?? 0) > 0 ? -(account.donations_debt ?? 0) : account.donations_balance ?? 0)
+    : (account.debt > 0 ? -account.debt : account.balance);
+  const after = account ? position + (direction === 'credit' ? value : -value) : 0;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!account) return;
     const verb = direction === 'credit' ? 'Credit' : 'Debit';
-    if (!window.confirm(`${verb} ${naira(value)} ${direction === 'credit' ? 'to' : 'from'} ${account.user.name}?\n\nPurpose: ${purpose}`)) return;
+    const where = walletKind === 'donations' ? `${account.user.name}'s donations wallet` : account.user.name;
+    if (!window.confirm(`${verb} ${naira(value)} ${direction === 'credit' ? 'to' : 'from'} ${where}?\n\nPurpose: ${purpose}`)) return;
     setSaving(true);
     try {
-      const res = await admin.adjustWallet({ user_id: account.user.id, direction, amount: value, purpose: purpose.trim(), reference: reference.trim() || undefined });
+      const res = await admin.adjustWallet({ user_id: account.user.id, direction, amount: value, purpose: purpose.trim(), reference: reference.trim() || undefined, wallet: walletKind });
       setAccount(res.wallet);
       setAmount('');
       setPurpose('');
       setReference('');
-      toast.success(`${verb}ed ${naira(value)}. New balance ${naira(res.wallet.balance)}${res.wallet.debt > 0 ? `, owes ${naira(res.wallet.debt)}` : ''}.`);
+      const newBalance = walletKind === 'donations' ? res.wallet.donations_balance ?? 0 : res.wallet.balance;
+      const owes = walletKind === 'donations' ? res.wallet.donations_debt ?? 0 : res.wallet.debt;
+      toast.success(`${verb}ed ${naira(value)}. New ${walletKind === 'donations' ? 'donations ' : ''}balance ${naira(newBalance)}${owes > 0 ? `, owes ${naira(owes)}` : ''}.`);
       setPage(1);
       loadHistory();
     } catch (err) {
@@ -109,9 +117,19 @@ export function WalletAdjustmentsTab() {
                   <div><p className="text-xs text-muted-foreground">Available</p><p className="font-semibold">{naira(account.balance)}</p></div>
                   <div><p className="text-xs text-muted-foreground">Owes</p><p className={`font-semibold ${account.debt > 0 ? 'text-destructive' : ''}`}>{naira(account.debt)}</p></div>
                   <div><p className="text-xs text-muted-foreground">Earned (net)</p><p className="font-semibold">{naira(account.total_earned)}</p></div>
+                  {account.donations_balance != null && (
+                    <div className="col-span-3"><p className="text-xs text-muted-foreground">Donations wallet</p><p className="font-semibold">{naira(account.donations_balance)}{(account.donations_debt ?? 0) > 0 && <span className="text-destructive"> · owes {naira(account.donations_debt ?? 0)}</span>}</p></div>
+                  )}
                 </div>
 
                 <form onSubmit={submit} className="space-y-4">
+                  <div>
+                    <Label htmlFor="wa-wallet">Wallet</Label>
+                    <select id="wa-wallet" className="w-full h-10 border border-input bg-background px-3 text-sm" value={walletKind} onChange={(e) => setWalletKind(e.target.value as 'main' | 'donations')}>
+                      <option value="main">Main wallet (sales, commissions)</option>
+                      <option value="donations">Donations wallet</option>
+                    </select>
+                  </div>
                   <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Credit or debit">
                     {(['credit', 'debit'] as const).map((d) => (
                       <button key={d} type="button" role="radio" aria-checked={direction === d} onClick={() => setDirection(d)}
@@ -169,7 +187,11 @@ export function WalletAdjustmentsTab() {
                       <TableRow key={a.id}>
                         <TableCell className="text-xs text-muted-foreground whitespace-nowrap">{new Date(a.created_at).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' })}<br />by {a.creator?.name ?? '—'}</TableCell>
                         {!account && <TableCell className="text-sm">{a.user?.name}<div className="text-xs text-muted-foreground">{a.user?.email}</div></TableCell>}
-                        <TableCell className="text-sm">{a.purpose}{a.reference && <div className="text-xs text-muted-foreground">Ref {a.reference}</div>}</TableCell>
+                        <TableCell className="text-sm">
+                          {a.purpose}
+                          {a.earning?.wallet === 'donations' && <Badge variant="secondary" className="ml-2">Donations</Badge>}
+                          {a.reference && <div className="text-xs text-muted-foreground">Ref {a.reference}</div>}
+                        </TableCell>
                         <TableCell className={`text-right font-semibold whitespace-nowrap ${Number(a.amount) < 0 ? 'text-destructive' : 'text-emerald-600 dark:text-emerald-400'}`}>
                           {Number(a.amount) < 0 ? '−' : '+'}{naira(Math.abs(Number(a.amount)))}
                         </TableCell>

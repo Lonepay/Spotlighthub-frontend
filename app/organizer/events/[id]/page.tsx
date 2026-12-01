@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { Plus, Trash2, Edit2, Tag, Calendar, MapPin, Ticket, Info, ChevronUp, ChevronDown, Users, Eye, EyeOff, Pause, Play } from 'lucide-react';
+import { Plus, Trash2, Edit2, Tag, Calendar, MapPin, Ticket, Info, ChevronUp, ChevronDown, Users, Eye, EyeOff, Pause, Play, Mic, Megaphone, HeartHandshake, Contact } from 'lucide-react';
 import { sanitize } from '@/lib/sanitize';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -544,6 +544,11 @@ export default function OrganizerEventDetailPage() {
     );
   }
 
+  // Mirrors EventPolicy on the backend: owner, admin-level, or staff with
+  // the 'operations' permission. Ids are compared as numbers in case either
+  // side arrives as a string.
+  const canManage = Number(user?.id) === Number(event.user_id) || isAdminLevelRole(user?.role) || hasPermission(user, 'operations');
+
   return (
     <DashboardShell title={event.title} description="Manage event details and ticket types">
       <div className="space-y-6">
@@ -580,18 +585,16 @@ export default function OrganizerEventDetailPage() {
                 {event.sales_status === 'ended' && <Badge variant="outline">Ended</Badge>}
               </h2>
               {(() => {
-                // Mirrors EventPolicy on the backend: owner, admin-level, or
-                // staff with the 'operations' permission. A staff account
-                // without it shouldn't see an enabled button that just 403s.
-                const canManageEvent = user?.id === event.user_id || isAdminLevelRole(user?.role) || hasPermission(user, 'operations');
-                if (!canManageEvent) return null;
+                // A staff account without 'operations' shouldn't see an
+                // enabled button that just 403s.
+                if (!canManage) return null;
                 return (
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <Button variant="outline" size="sm" onClick={() => (showEditEvent ? setShowEditEvent(false) : handleOpenEditEvent())}>
                       <Edit2 className="w-4 h-4" /> {showEditEvent ? 'Cancel' : 'Edit Event'}
                     </Button>
                     {/* Stopping sales is for the organizer, super-admins and developers only (mirrors the backend). */}
-                    {(user?.id === event.user_id || user?.role === 'super-admin' || user?.role === 'developer') && event.sales_status !== 'ended' && (
+                    {(Number(user?.id) === Number(event.user_id) || user?.role === 'super-admin' || user?.role === 'developer') && event.sales_status !== 'ended' && (
                       <Button variant={event.sales_paused ? 'default' : 'outline'} size="sm" disabled={salesBusy} onClick={() => setSalesPaused(!event.sales_paused)}>
                         {event.sales_paused ? <><Play className="w-4 h-4" /> Restart sales</> : <><Pause className="w-4 h-4" /> Stop sales</>}
                       </Button>
@@ -805,8 +808,40 @@ export default function OrganizerEventDetailPage() {
           </CardContent>
         </Card>
 
+        {/* Lineup, promoters and donations - near the top so they're easy to find. */}
+        {canManage && (
+          <>
+            <nav aria-label="Event tools" className="flex flex-wrap gap-2">
+              {[
+                { href: '#lineup', label: 'Lineup & guests', icon: Mic },
+                { href: '#promoters', label: 'Promoters', icon: Megaphone },
+                { href: '#donations', label: 'Donations', icon: HeartHandshake },
+                { href: '#ticket-types', label: 'Ticket types', icon: Ticket },
+                { href: '#coupons', label: 'Coupons', icon: Tag },
+                { href: '#sold-tickets', label: 'Sold tickets', icon: Users },
+              ].map(({ href, label, icon: Icon }) => (
+                <a key={href} href={href} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm hover:bg-muted/50">
+                  <Icon className="w-4 h-4" /> {label}
+                </a>
+              ))}
+              <Link href={`/organizer/attendees?event=${event.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm hover:bg-muted/50">
+                <Contact className="w-4 h-4" /> Attendees
+              </Link>
+            </nav>
+            <div id="lineup" className="scroll-mt-24">
+              <EventGuestsManager eventId={event.id} guests={event.guests ?? []} onChange={loadEvent} />
+            </div>
+            <div id="promoters" className="scroll-mt-24">
+              <EventPromotersPanel event={event} />
+            </div>
+            <div id="donations" className="scroll-mt-24">
+              <EventDonationsPanel eventId={event.id} acceptsDonations={!!event.accepts_donations} showWhenEmpty />
+            </div>
+          </>
+        )}
+
         {/* Ticket Variations */}
-        <Card>
+        <Card id="ticket-types" className="scroll-mt-24">
           <CardContent className="p-6">
             <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
               <div>
@@ -1007,7 +1042,7 @@ export default function OrganizerEventDetailPage() {
         </Card>
 
         {/* Coupons */}
-        <Card>
+        <Card id="coupons" className="scroll-mt-24">
           <CardContent className="p-6">
             <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
               <div>
@@ -1299,15 +1334,7 @@ export default function OrganizerEventDetailPage() {
           </Card>
         )}
 
-        {(user?.id === event.user_id || isAdminLevelRole(user?.role) || hasPermission(user, 'operations')) && (
-          <>
-            <EventGuestsManager eventId={event.id} guests={event.guests ?? []} onChange={loadEvent} />
-            <EventDonationsPanel eventId={event.id} acceptsDonations={!!event.accepts_donations} />
-            <EventPromotersPanel event={event} />
-          </>
-        )}
-
-        <Card>
+        <Card id="sold-tickets" className="scroll-mt-24">
           <CardContent className="p-6">
             <h2 className="font-display font-bold text-xl mb-4">Sold Tickets</h2>
             <Table>
