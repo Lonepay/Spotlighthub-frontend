@@ -17,20 +17,24 @@ import { Paginated } from '@/lib/admin';
 
 type View = 'attendees' | 'customers';
 
-const ATTENDEE_COLUMNS: { key: string; label: string }[] = [
+const naira = (n: number) => `₦${n.toLocaleString('en-NG', { maximumFractionDigits: 2 })}`;
+
+const ATTENDEE_COLUMNS: { key: string; label: string; sortable?: false; right?: boolean }[] = [
   { key: 'name', label: 'Name' },
   { key: 'email', label: 'Email' },
   { key: 'phone', label: 'Phone' },
   { key: 'ticket_type', label: 'Ticket type' },
+  { key: 'price', label: 'Price', sortable: false, right: true },
   { key: 'status', label: 'Status' },
   { key: 'purchased', label: 'Purchased' },
 ];
 
-const CUSTOMER_COLUMNS: { key: string; label: string }[] = [
+const CUSTOMER_COLUMNS: { key: string; label: string; sortable?: false; right?: boolean }[] = [
   { key: 'name', label: 'Name' },
   { key: 'email', label: 'Email' },
   { key: 'phone', label: 'Phone' },
   { key: 'tickets', label: 'Tickets' },
+  { key: 'spent', label: 'Amount spent', right: true },
   { key: 'purchased', label: 'Last purchase' },
 ];
 
@@ -105,7 +109,7 @@ export function AttendeesTable({ eventId, eventTitle }: { eventId: number; event
       setDirection(direction === 'asc' ? 'desc' : 'asc');
     } else {
       setSort(key);
-      setDirection(key === 'purchased' || key === 'tickets' ? 'desc' : 'asc');
+      setDirection(key === 'purchased' || key === 'tickets' || key === 'spent' ? 'desc' : 'asc');
     }
   };
 
@@ -157,8 +161,10 @@ export function AttendeesTable({ eventId, eventTitle }: { eventId: number; event
   const columns = view === 'attendees' ? ATTENDEE_COLUMNS : CUSTOMER_COLUMNS;
   const pageData = view === 'attendees' ? rows : customers;
 
-  const sortHeader = (col: { key: string; label: string }) => (
-    <TableHead key={col.key}>
+  const sortHeader = (col: { key: string; label: string; sortable?: false; right?: boolean }) => col.sortable === false ? (
+    <TableHead key={col.key} className={col.right ? 'text-right' : undefined}>{col.label}</TableHead>
+  ) : (
+    <TableHead key={col.key} className={col.right ? 'text-right' : undefined}>
       <button type="button" onClick={() => toggleSort(col.key)} className="inline-flex items-center gap-1 hover:text-foreground">
         {col.label}
         {sort === col.key ? (direction === 'asc' ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />) : <ArrowUpDown className="w-3 h-3 opacity-40" />}
@@ -254,6 +260,7 @@ export function AttendeesTable({ eventId, eventTitle }: { eventId: number; event
                       <TableCell className="text-sm">{r.email ? <a href={`mailto:${r.email}`} className="hover:underline">{r.email}</a> : '—'}</TableCell>
                       <TableCell className="text-sm whitespace-nowrap">{r.phone ? <a href={`tel:${r.phone}`} className="hover:underline">{r.phone}</a> : '—'}</TableCell>
                       <TableCell className="text-sm">{r.ticket_type}</TableCell>
+                      <TableCell className="text-sm text-right tabular-nums whitespace-nowrap">{r.price == null ? '—' : r.price === 0 ? 'Free' : naira(r.price)}</TableCell>
                       <TableCell>{statusBadge(r)}</TableCell>
                       <TableCell className="text-sm text-muted-foreground whitespace-nowrap">{r.purchased_at}</TableCell>
                       <TableCell className="font-mono text-xs">{r.code}</TableCell>
@@ -270,6 +277,7 @@ export function AttendeesTable({ eventId, eventTitle }: { eventId: number; event
                       <TableCell className="text-sm"><a href={`mailto:${c.email}`} className="hover:underline">{c.email}</a></TableCell>
                       <TableCell className="text-sm whitespace-nowrap">{c.phone ? <a href={`tel:${c.phone}`} className="hover:underline">{c.phone}</a> : '—'}</TableCell>
                       <TableCell className="text-sm">{c.tickets}</TableCell>
+                      <TableCell className="text-sm text-right font-medium tabular-nums whitespace-nowrap">{naira(Number(c.spent ?? 0))}</TableCell>
                       <TableCell className="text-sm text-muted-foreground whitespace-nowrap">{c.last_purchase?.slice(0, 16)}</TableCell>
                     </TableRow>
                   ))}
