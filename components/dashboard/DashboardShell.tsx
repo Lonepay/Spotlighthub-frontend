@@ -209,6 +209,9 @@ function buildStaffNav(permissions: string[]): NavSection[] {
   if (permissions.includes('operations')) {
     work.push(item('Events', '/admin?tab=events', Calendar));
     work.push(item('Attendees', '/organizer/attendees', Contact));
+    work.push(item('Lineup & Guests', '/organizer/lineup', Mic));
+    work.push(item('Promoters', '/organizer/promoters', BadgePercent));
+    work.push(item('Donations', '/organizer/donations', HeartHandshake));
     work.push(item('My Movies', '/organizer/movies', Clapperboard));
     work.push(item('My Venues', '/organizer/venues', Building2));
     work.push(item('KYC Review', '/admin?tab=kyc', BadgeCheck));

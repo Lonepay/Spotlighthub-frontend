@@ -12,6 +12,7 @@ export interface AttendeeRow {
   checked_in_at: string | null;
   purchased_at: string | null;
   order_reference: string | null;
+  price: number | null; // what was paid for this ticket; 0 = free
 }
 
 export interface CustomerRow {
@@ -19,6 +20,7 @@ export interface CustomerRow {
   email: string;
   phone: string | null;
   tickets: number;
+  spent: number; // total paid for their tickets
   first_purchase: string;
   last_purchase: string;
 }
