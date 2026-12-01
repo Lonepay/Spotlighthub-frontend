@@ -48,6 +48,8 @@ function Inner({ title, description, emptyText, basePath, children }: Props) {
   const [filter, setFilter] = useState('');
 
   const selectedId = Number(searchParams.get('event')) || null;
+  // Admins viewing as an organizer (?organizer_id=) see that organizer's events.
+  const organizerId = Number(searchParams.get('organizer_id')) || undefined;
 
   useEffect(() => {
     if (authLoading) return;
@@ -55,11 +57,11 @@ function Inner({ title, description, emptyText, basePath, children }: Props) {
       router.push(loginHref());
       return;
     }
-    organizer.getDashboard()
+    organizer.getDashboard(organizerId)
       .then((d) => setEventList(d.events as PickedEvent[]))
       .catch(() => setEventList([]))
       .finally(() => setLoading(false));
-  }, [authLoading, user, router]);
+  }, [authLoading, user, router, organizerId]);
 
   const selected = eventList.find((e) => e.id === selectedId) ?? null;
   const shown = useMemo(() => {
@@ -67,7 +69,7 @@ function Inner({ title, description, emptyText, basePath, children }: Props) {
     return q ? eventList.filter((e) => e.title.toLowerCase().includes(q) || e.user?.name?.toLowerCase().includes(q)) : eventList;
   }, [eventList, filter]);
 
-  const choose = (id: number) => router.push(`${basePath}?event=${id}`);
+  const choose = (id: number) => router.push(`${basePath}?event=${id}${organizerId ? `&organizer_id=${organizerId}` : ''}`);
   const fmt = (d: string, opts: Intl.DateTimeFormatOptions) => new Date(d).toLocaleDateString('en-NG', opts);
 
   return (
