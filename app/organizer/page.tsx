@@ -134,19 +134,19 @@ function OrganizerDashboardPageInner() {
           <StatCard
             icon={NairaSign}
             label="Current Balance"
-            value={`₦${dashboard.stats.current_balance.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`}
+            value={`₦${Number(dashboard.stats.current_balance).toLocaleString('en-NG', { maximumFractionDigits: 0 })}`}
           />
           {dashboard.stats.donation_balance != null && (
             <StatCard
               icon={HeartHandshake}
               label="Donations Balance"
-              value={`₦${dashboard.stats.donation_balance.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`}
+              value={`₦${Number(dashboard.stats.donation_balance).toLocaleString('en-NG', { maximumFractionDigits: 0 })}`}
             />
           )}
           <StatCard
             icon={NairaSign}
             label="Total Earnings"
-            value={`₦${dashboard.stats.total_earnings.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`}
+            value={`₦${Number(dashboard.stats.total_earnings).toLocaleString('en-NG', { maximumFractionDigits: 0 })}`}
           />
           <StatCard icon={Ticket} label="Tickets Sold" value={String(dashboard.stats.total_tickets_sold)} />
           <StatCard icon={Calendar} label="Total Events" value={String(dashboard.stats.total_events)} />
@@ -160,7 +160,8 @@ function OrganizerDashboardPageInner() {
             { href: '/organizer/donations', label: 'Donations', hint: 'Support from fans', icon: HeartHandshake },
             { href: '/organizer/attendees', label: 'Attendees', hint: 'Names, emails, export', icon: Contact },
           ].map(({ href, label, hint, icon: Icon }) => (
-            <Link key={href} href={href} className="flex items-center gap-3 p-4 rounded-xl border border-border hover:bg-muted/40 transition-colors">
+            // Viewing as an organizer: open the tool on their events.
+            <Link key={href} href={dashboard.viewing_organizer ? `${href}?organizer_id=${dashboard.viewing_organizer.id}` : href} className="flex items-center gap-3 p-4 rounded-xl border border-border hover:bg-muted/40 transition-colors">
               <Icon className="w-5 h-5 shrink-0 text-primary" />
               <span className="min-w-0">
                 <span className="block font-medium text-sm">{label}</span>
