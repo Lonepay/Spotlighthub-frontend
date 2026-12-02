@@ -28,6 +28,10 @@ api.interceptors.response.use(
       if (error.response.status === 403 && error.response.data?.code === 'account_restricted' && typeof window !== 'undefined') {
         toast.error(error.response.data.message, { id: 'account-restricted', duration: 10000 });
       }
+      // The server locked this sign-in after inactivity: show the lock screen.
+      if (error.response.status === 423 && error.response.data?.code === 'session_locked' && typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('session-locked'));
+      }
       // Server responded with error
       return Promise.reject(error);
     } else if (error.request) {
