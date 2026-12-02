@@ -23,6 +23,8 @@ export interface User {
   two_factor_enabled?: boolean;
   // Set when an admin generated their password: they should choose their own.
   must_change_password?: boolean;
+  // The server locked this sign-in after inactivity; only the emailed code unlocks it.
+  session_locked?: boolean;
 }
 
 export interface AuthResponse {
@@ -118,6 +120,17 @@ export const auth = {
 
   // Idle-timeout re-verification — the Sanctum token itself is untouched by
   // either call, so there's no token to store/replace here (unlike login).
+  /** Tells the server this sign-in went idle, so it locks (no email yet). */
+  async markIdle(): Promise<void> {
+    await api.post('/session/idle');
+  },
+
+  /** Activity ping, so time spent on public pages doesn't count as idle. */
+  async pingActive(): Promise<void> {
+    await api.post('/session/active');
+  },
+
+  /** Locks (if not already) and emails the unlock code. */
   async lockSession(): Promise<void> {
     await api.post('/session/lock');
   },
